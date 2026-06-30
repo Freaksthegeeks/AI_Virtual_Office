@@ -2,25 +2,25 @@
   "features": [
     {
       "id": "F001",
-      "name": "Attendance marking",
+      "name": "Teacher Attendance Marking",
       "priority": 1,
       "status": "defined"
     },
     {
       "id": "F002",
-      "name": "Attendance reporting",
+      "name": "Administrator Attendance Reporting",
       "priority": 1,
       "status": "defined"
     },
     {
       "id": "F003",
-      "name": "Integration with school management system",
+      "name": "Parent Notification System",
       "priority": 2,
       "status": "defined"
     },
     {
       "id": "F004",
-      "name": "Data security and backup",
+      "name": "Integration with School Information System",
       "priority": 2,
       "status": "defined"
     }

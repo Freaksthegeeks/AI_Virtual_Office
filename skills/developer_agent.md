@@ -88,7 +88,7 @@ and all required dependencies/devDependencies, including React, React DOM, Vite,
 TypeScript, and `@vitejs/plugin-react`. The frontend README must include
 `npm install`, `npm run dev`, and the dev URL `http://localhost:5173`. The backend
 README must include `pip install -r requirements.txt`, the `uvicorn` command, and
-the API URL `http://localhost:8000`.
+the API URL `http://localhost:8001`.
 When generating READMEs, prefer platform-appropriate commands for the target repo.
 For this Windows/PowerShell environment, avoid Unix-only commands such as `source`
 and `cp`; use PowerShell-friendly commands and paths instead.
@@ -885,7 +885,7 @@ export interface HeatmapResponse {
 import axios from 'axios'
 
 export const client = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000',
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8001',
   timeout: 10_000,
 })
 
@@ -1005,6 +1005,8 @@ export default function MatchDashboard() {
 
 #### 3g. `src/router.tsx` — all routes from `navigation[]`
 
+The router must always include a working `/` home route, every design navigation route, a `*` catch-all route, and an `errorElement`/friendly route error UI. Never let React Router show its default "Unexpected Application Error / 404 Not Found" screen.
+
 ```typescript
 // router.tsx
 // Derived from design_artifact.navigation.items[]
@@ -1016,10 +1018,10 @@ import LoginPage       from './pages/LoginPage'
 import NotFound        from './pages/NotFound'
 
 export const router = createBrowserRouter([
-  { path: '/',           element: <MatchList /> },
-  { path: '/match/:id',  element: <MatchDashboard /> },
-  { path: '/player/:id', element: <PlayerProfile /> },
-  { path: '/login',      element: <LoginPage /> },
+  { path: '/',           element: <MatchList />, errorElement: <NotFound /> },
+  { path: '/match/:id',  element: <MatchDashboard />, errorElement: <NotFound /> },
+  { path: '/player/:id', element: <PlayerProfile />, errorElement: <NotFound /> },
+  { path: '/login',      element: <LoginPage />, errorElement: <NotFound /> },
   { path: '*',           element: <NotFound /> },
 ])
 ```
@@ -1052,7 +1054,7 @@ DEBUG=false
 CORS_ORIGINS=["http://localhost:5173"]
 
 # Frontend (.env in services/frontend/)
-VITE_API_BASE_URL=http://localhost:8000
+VITE_API_BASE_URL=http://localhost:8001
 ```
 
 ---
@@ -1082,7 +1084,7 @@ Code trace:
   2. User selects player P007 → setSelectedPlayerId("P007")
   3. PlayerHeatmap mounts → useHeatmap("abc123", "P007") fires
   4. useHeatmap calls getMatchHeatmap("abc123", "P007")
-  5. client.ts: GET http://localhost:8000/api/matches/abc123/heatmap?player_id=P007
+  5. client.ts: GET http://localhost:8001/api/matches/abc123/heatmap?player_id=P007
      + Authorization: Bearer <token>
   6. FastAPI router: matches.py get_heatmap() → get_current_user dep passes
   7. heatmap_service.get_heatmap(db, cache, match_id, player_id)

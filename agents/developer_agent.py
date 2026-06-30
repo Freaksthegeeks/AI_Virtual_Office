@@ -1,3 +1,4 @@
+import ast
 import json
 import os
 import re
@@ -713,9 +714,13 @@ def _generic_records(architecture: Dict[str, Any], domain: str) -> List[Dict[str
     return [record]
 
 
+def _python_literal(value: Any) -> str:
+    return repr(value)
+
+
 def _service_content(path: str, architecture: Dict[str, Any]) -> str:
     domain = _domain_from_path(path)
-    records = json.dumps(_generic_records(architecture, domain), indent=4)
+    records = _python_literal(_generic_records(architecture, domain))
     return f"""RECORDS = {records}
 
 
@@ -810,7 +815,7 @@ def _main_content(ticket: Dict[str, Any], architecture: Dict[str, Any]) -> str:
     for endpoint in architecture.get("api_surface", []):
         method, route = _endpoint_parts(endpoint.get("endpoint", "GET /api/records"))
         domain = _domain_from_route(route)
-        records = json.dumps(_generic_records(architecture, domain), indent=4)
+        records = _python_literal(_generic_records(architecture, domain))
         fn_name = _identifier(f"{method.lower()}_{domain}_{route}", "handler")
         while fn_name in used_names:
             fn_name = f"{fn_name}_{len(used_names)}"
@@ -834,7 +839,7 @@ def _api_client_content(path: str, architecture: Dict[str, Any]) -> str:
         return """import axios from "axios";
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000",
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8001",
   timeout: 8000,
 });
 
@@ -991,7 +996,7 @@ def _frontend_static_content(path: str, ticket: Dict[str, Any], design: Dict[str
     first_screen = (design.get("screens") or [{"route": "/", "name": "Dashboard"}])[0]
     page_name = _pascal_case(first_screen.get("name", "Dashboard"), "Dashboard")
     if path == "services/frontend/.env.example":
-        return "VITE_API_BASE_URL=http://localhost:8000\n"
+        return "VITE_API_BASE_URL=http://localhost:8001\n"
     if path == "services/frontend/README.md":
         return f"""# {project} Frontend
 
@@ -1004,6 +1009,8 @@ npm run dev
 ```
 
 Open `http://localhost:5173` after the Vite server starts.
+
+This frontend expects the generated API at `http://localhost:8001`. Copy `.env.example` to `.env` if you need to change `VITE_API_BASE_URL`.
 """
     if path == "services/frontend/index.html":
         return f"""<!doctype html>
@@ -1073,14 +1080,48 @@ export default function App() {
 """
     if path == "services/frontend/src/router.tsx":
         route = first_screen.get("route", "/")
-        return f"""import {{ createBrowserRouter }} from "react-router-dom";
+        return f"""import {{ createBrowserRouter, Navigate, useRouteError }} from "react-router-dom";
 
 import {{ {page_name} }} from "./pages/{page_name}";
 
+function RouteError() {{
+  const error = useRouteError() as {{ statusText?: string; message?: string }};
+
+  return (
+    <main className="dashboard">
+      <section className="state error">
+        <h1>Something went wrong</h1>
+        <p>{{error?.statusText || error?.message || "The application could not load this route."}}</p>
+      </section>
+    </main>
+  );
+}}
+
+function NotFound() {{
+  return (
+    <main className="dashboard">
+      <section className="state">
+        <h1>Page not found</h1>
+        <p>Open the generated application from its home page or configured dashboard route.</p>
+      </section>
+    </main>
+  );
+}}
+
 export const router = createBrowserRouter([
+  {{
+    path: "/",
+    element: {('<' + page_name + ' />') if route == '/' else f'<Navigate to="{route}" replace />'},
+    errorElement: <RouteError />,
+  }},
   {{
     path: "{route}",
     element: <{page_name} />,
+    errorElement: <RouteError />,
+  }},
+  {{
+    path: "*",
+    element: <NotFound />,
   }},
 ]);
 """
@@ -1292,10 +1333,10 @@ cd services/api
 python -m venv .venv
 .\\.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 8001
 ```
 
-The API runs at `http://localhost:8000`.
+The API runs at `http://localhost:8001`.
 """
     if path == "services/api/requirements.txt":
         return "fastapi==0.110.0\nuvicorn[standard]==0.29.0\npydantic==2.7.1\npython-dotenv==1.0.1\n"
@@ -1504,11 +1545,30 @@ def _validate_required_runtime_files(output: Dict[str, Any]) -> None:
         files_by_path,
         "services/api/README.md",
     ).lower()
-    for phrase in ("pip install -r requirements.txt", "uvicorn", "localhost:8000"):
+    for phrase in ("pip install -r requirements.txt", "uvicorn", "localhost:8001"):
         if phrase not in backend_readme:
             raise ValueError(
                 "services/api/README.md must tell the user to run "
                 f"'{phrase}'."
+            )
+
+    backend_main = _require_file_text(files_by_path, "services/api/main.py")
+    try:
+        ast.parse(backend_main)
+    except SyntaxError as exc:
+        raise ValueError(f"services/api/main.py contains invalid Python: {exc}") from exc
+
+    frontend_router = _require_file_text(files_by_path, "services/frontend/src/router.tsx")
+    required_router_fragments = (
+        'path: "/"',
+        'path: "*"',
+        "errorElement",
+    )
+    for fragment in required_router_fragments:
+        if fragment not in frontend_router:
+            raise ValueError(
+                "services/frontend/src/router.tsx must define a home route, "
+                f"catch-all route, and route error UI; missing {fragment}."
             )
 
 

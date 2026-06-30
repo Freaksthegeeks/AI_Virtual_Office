@@ -1,803 +1,354 @@
 {
-  "stage": "design",
+  "stage": "developer",
   "project": "School Attendance System",
   "latest_payload": {
     "project": "School Attendance System",
-    "design": {
+    "developer": {
       "project": "School Attendance System",
-      "design_version": "1.0",
-      "screens": [
-        {
-          "id": "S001",
-          "name": "Teacher Attendance Dashboard",
-          "route": "/teacher/dashboard",
+      "developer_version": "1.0",
+      "manifest": {
+        "backend": {
+          "framework": "FastAPI",
+          "root": "services/api",
+          "files": [
+            {
+              "path": "services/api/main.py",
+              "description": "FastAPI app entry point \u2014 registers routers, middleware, CORS",
+              "feature_ids": [
+                "F001",
+                "F002"
+              ],
+              "content": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom config import settings\nfrom database import engine, Base\nfrom routers import matches, players, auth   # import every router file\n\napp = FastAPI(title=settings.project_name, lifespan=lifespan)\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=settings.corses===0.0.0            # if needed for notification service with BullMQ and Redis (if needed for cache and queueing)"
+            },
+            {
+              "path": "services/api/requirements.txt"
+            }
+          ]
+        },
+        "shared": {
+          "files": [
+            {
+              "path": "services/api/.env.example",
+              "description": "All environment variables with example values"
+            },
+            {
+              "path": "services/api/README.md",
+              "description": "Backend setup and run instructions"
+            },
+            {
+              "path": "services/frontend/README.md",
+              "description": "Frontend setup and run instructions"
+            }
+          ]
+        },
+        "required_runtime_files": [
+          ".env.example",
+          "services/api/.env",
+          "services/api/README.md",
+          "services/api/main.py",
+          "services/api/requirements.txt",
+          "services/frontend/.env.example",
+          "services/frontend/README.md",
+          "services/frontend/index.html",
+          "services/frontend/package.json",
+          "services/frontend/src/App.tsx",
+          "services/frontend/src/api/client.ts",
+          "services/frontend/src/main.tsx",
+          "services/frontend/src/router.tsx",
+          "services/frontend/src/tokens.css",
+          "services/frontend/tsconfig.app.json",
+          "services/frontend/tsconfig.json",
+          "services/frontend/tsconfig.node.json",
+          "services/frontend/vite.config.ts"
+        ],
+        "coverage": {
           "feature_ids": [
             "F001",
             "F002",
             "F003",
             "F004"
           ],
-          "layout": "sidebar-main",
-          "sections": [
+          "endpoints": [
             {
-              "id": "SEC001",
-              "name": "Header with navigation",
-              "position": "header",
-              "components": [
-                "COMP001",
-                "ux_c005"
-              ],
-              "description": "Navigation menu and attendance summary",
-              "geometry": {
-                "x": 0,
-                "y": 0,
-                "w": 1440,
-                "h": 72,
-                "placements": [
-                  {
-                    "component_id": "COMP001",
-                    "x": 0,
-                    "y": 16,
-                    "w": 708,
-                    "h": 40
-                  },
-                  {
-                    "component_id": "ux_c005",
-                    "x": 732,
-                    "y": 16,
-                    "w": 708,
-                    "h": 40
-                  }
-                ]
-              }
+              "method": "POST",
+              "path": "/api/attendance"
             },
             {
-              "id": "SEC002",
-              "name": "Attendance marking form",
-              "position": "main",
-              "components": [
-                "COMP002"
-              ],
-              "description": "Form for marking student attendance",
-              "geometry": {
-                "x": 284,
-                "y": 96,
-                "w": 1132,
-                "h": 260,
-                "placements": [
-                  {
-                    "component_id": "COMP002",
-                    "x": 284,
-                    "y": 96,
-                    "w": 1132,
-                    "h": 260
-                  }
-                ]
-              }
+              "method": "GET",
+              "path": "/api/reports"
             },
             {
-              "id": "SEC003",
-              "name": "Attendance report",
-              "position": "main",
-              "components": [
-                "COMP003"
-              ],
-              "description": "Report showing attendance data for the class",
-              "geometry": {
-                "x": 284,
-                "y": 404,
-                "w": 1132,
-                "h": 320,
-                "placements": [
-                  {
-                    "component_id": "COMP003",
-                    "x": 284,
-                    "y": 404,
-                    "w": 1132,
-                    "h": 320
-                  }
-                ]
-              }
+              "method": "POST",
+              "path": "/api/notifications"
             }
           ],
-          "entry_points": [
-            "From navigation menu"
+          "entities": [
+            {
+              "name": "AttendanceRecord",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "uuid"
+                },
+                {
+                  "name": "student_id",
+                  "type": "uuid"
+                },
+                {
+                  "name": "attendance_date",
+                  "type": "date"
+                },
+                {
+                  "name": "attended",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "name": "Teacher",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "uuid"
+                },
+                {
+                  "name": "name",
+                  "type": "varchar"
+                },
+                {
+                  "name": "email",
+                  "type": "varchar"
+                }
+              ]
+            }
           ],
-          "exit_points": [
-            "Navigate to student profile"
+          "screens": [
+            "S001",
+            "S002"
           ],
-          "geometry": {
-            "x": 0,
-            "y": 0,
-            "w": 1440,
-            "h": 748,
-            "layout": "sidebar-main"
-          }
+          "components": [
+            "COMP001",
+            "COMP002",
+            "COMP003",
+            "COMP004"
+          ]
+        },
+        "handoff_notes": "Large-scale school attendance system for over 10,000 students. Scalability, security, and compliance are key. Teachers, administrators, and parents will use the system. Integration with existing school information systems required.",
+        "frontend": {
+          "files": [
+            {
+              "path": "services/frontend/.env.example"
+            },
+            {
+              "path": "services/frontend/index.html"
+            },
+            {
+              "path": "services/frontend/package.json"
+            },
+            {
+              "path": "services/frontend/src/App.tsx"
+            },
+            {
+              "path": "services/frontend/src/api/client.ts"
+            },
+            {
+              "path": "services/frontend/src/main.tsx"
+            },
+            {
+              "path": "services/frontend/src/router.tsx"
+            },
+            {
+              "path": "services/frontend/src/tokens.css"
+            },
+            {
+              "path": "services/frontend/src/vite-env.d.ts"
+            },
+            {
+              "path": "services/frontend/tsconfig.app.json"
+            },
+            {
+              "path": "services/frontend/tsconfig.json"
+            },
+            {
+              "path": "services/frontend/tsconfig.node.json"
+            },
+            {
+              "path": "services/frontend/vite.config.ts"
+            },
+            {
+              "path": "services/frontend/src/pages/TeacherAttendancePortal.tsx"
+            }
+          ]
+        }
+      },
+      "handoff_notes": "",
+      "coverage": {
+        "feature_ids": [
+          "F001",
+          "F002",
+          "F003",
+          "F004"
+        ],
+        "endpoints": [
+          "POST /api/attendance",
+          "GET /api/reports",
+          "POST /api/notifications"
+        ],
+        "entities": [
+          "AttendanceRecord",
+          "Teacher"
+        ],
+        "screens": [
+          "S001",
+          "S002"
+        ],
+        "components": [
+          "COMP001",
+          "COMP002",
+          "COMP003",
+          "COMP004"
+        ]
+      },
+      "files": [
+        {
+          "path": "services/api/.env.example",
+          "description": "All environment variables with example values",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "APP_NAME=Generated API\nCORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173\n"
         },
         {
-          "id": "S002",
-          "name": "Admin Attendance Report",
-          "route": "/admin/report",
+          "path": "services/api/README.md",
+          "description": "Backend setup and run instructions",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "# School Attendance System API\n\n## Setup\n\n```powershell\ncd services/api\npython -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt\nuvicorn main:app --reload --port 8000\n```\n\nThe API runs at `http://localhost:8000`.\n"
+        },
+        {
+          "path": "services/api/main.py",
+          "description": "FastAPI app entry point \u2014 registers routers, middleware, CORS",
           "feature_ids": [
             "F001",
-            "F002",
-            "F003"
+            "F002"
           ],
-          "layout": "full-width",
-          "sections": [
-            {
-              "id": "SEC004",
-              "name": "Header with filters",
-              "position": "header",
-              "components": [
-                "COMP004"
-              ],
-              "description": "Filters for attendance reports",
-              "geometry": {
-                "x": 0,
-                "y": 0,
-                "w": 1440,
-                "h": 72,
-                "placements": [
-                  {
-                    "component_id": "COMP004",
-                    "x": 0,
-                    "y": 16,
-                    "w": 1440,
-                    "h": 40
-                  }
-                ]
-              }
-            },
-            {
-              "id": "SEC005",
-              "name": "Attendance report table",
-              "position": "main",
-              "components": [
-                "COMP005"
-              ],
-              "description": "Table showing attendance data for the school",
-              "geometry": {
-                "x": 24,
-                "y": 96,
-                "w": 1392,
-                "h": 320,
-                "placements": [
-                  {
-                    "component_id": "COMP005",
-                    "x": 24,
-                    "y": 96,
-                    "w": 1392,
-                    "h": 320
-                  }
-                ]
-              }
-            }
-          ],
-          "entry_points": [
-            "From navigation menu"
-          ],
-          "exit_points": [
-            "Export report to CSV"
-          ],
-          "geometry": {
-            "x": 0,
-            "y": 0,
-            "w": 1440,
-            "h": 440,
-            "layout": "full-width"
-          }
+          "screen_id": null,
+          "content": "from typing import Dict\n\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI(title=\"School Attendance System API\")\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:5173\", \"http://127.0.0.1:5173\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}\n\n@app.post(\"/api/attendance\")\ndef post_attendance__api_attendance(payload: Dict):\n    return {\"status\": \"updated\", \"record\": payload}\n\n@app.get(\"/api/reports\")\ndef get_reports__api_reports():\n    return [\n    {\n        \"id\": \"sample-1\",\n        \"student_id\": \"Sample Student Id\",\n        \"attendance_date\": \"Sample Attendance Date\",\n        \"attended\": true\n    }\n]\n\n@app.post(\"/api/notifications\")\ndef post_notifications__api_notifications(payload: Dict):\n    return {\"status\": \"updated\", \"record\": payload}\n"
+        },
+        {
+          "path": "services/api/requirements.txt",
+          "description": "Generated project file: services/api/requirements.txt",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "fastapi==0.110.0\nuvicorn[standard]==0.29.0\npydantic==2.7.1\npython-dotenv==1.0.1\n"
+        },
+        {
+          "path": "services/frontend/.env.example",
+          "description": "Generated project file: services/frontend/.env.example",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "VITE_API_BASE_URL=http://localhost:8000\n"
+        },
+        {
+          "path": "services/frontend/README.md",
+          "description": "Frontend setup and run instructions",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "# School Attendance System Frontend\n\n## Setup\n\n```powershell\ncd services/frontend\nnpm install\nnpm run dev\n```\n\nOpen `http://localhost:5173` after the Vite server starts.\n"
+        },
+        {
+          "path": "services/frontend/index.html",
+          "description": "Generated project file: services/frontend/index.html",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>School Attendance System</title>\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>\n  </body>\n</html>\n"
+        },
+        {
+          "path": "services/frontend/package.json",
+          "description": "Generated project file: services/frontend/package.json",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "{\n  \"name\": \"school-attendance-system\",\n  \"private\": true,\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite --host 0.0.0.0\",\n    \"build\": \"tsc -p tsconfig.json && vite build\",\n    \"preview\": \"vite preview\"\n  },\n  \"dependencies\": {\n    \"axios\": \"^1.7.2\",\n    \"react\": \"^18.2.0\",\n    \"react-dom\": \"^18.2.0\",\n    \"react-router-dom\": \"^6.23.1\"\n  },\n  \"devDependencies\": {\n    \"@types/react\": \"^18.2.66\",\n    \"@types/react-dom\": \"^18.2.22\",\n    \"@vitejs/plugin-react\": \"^4.2.1\",\n    \"typescript\": \"^5.4.5\",\n    \"vite\": \"^5.2.11\"\n  }\n}\n"
+        },
+        {
+          "path": "services/frontend/src/App.tsx",
+          "description": "Generated project file: services/frontend/src/App.tsx",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "import { RouterProvider } from \"react-router-dom\";\n\nimport { router } from \"./router\";\n\nexport default function App() {\n  return <RouterProvider router={router} />;\n}\n"
+        },
+        {
+          "path": "services/frontend/src/api/client.ts",
+          "description": "Generated project file: services/frontend/src/api/client.ts",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "import axios from \"axios\";\n\nconst apiClient = axios.create({\n  baseURL: import.meta.env.VITE_API_BASE_URL ?? \"http://localhost:8000\",\n  timeout: 8000,\n});\n\nexport default apiClient;\n"
+        },
+        {
+          "path": "services/frontend/src/main.tsx",
+          "description": "Generated project file: services/frontend/src/main.tsx",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "import React from \"react\";\nimport ReactDOM from \"react-dom/client\";\n\nimport App from \"./App\";\nimport \"./tokens.css\";\n\nReactDOM.createRoot(document.getElementById(\"root\") as HTMLElement).render(\n  <React.StrictMode>\n    <App />\n  </React.StrictMode>\n);\n"
+        },
+        {
+          "path": "services/frontend/src/pages/TeacherAttendancePortal.tsx",
+          "description": "Generated project file: services/frontend/src/pages/TeacherAttendancePortal.tsx",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "import { useEffect, useState } from \"react\";\n\nimport apiClient from \"../api/client\";\n\nconst endpoints = [\n  {\n    \"label\": \"Returns attendance reports for administrators\",\n    \"endpoint\": \"/api/reports\"\n  }\n];\n\nexport function TeacherAttendancePortal() {\n  const [data, setData] = useState<Record<string, unknown[]>>({});\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState<string | null>(null);\n\n  useEffect(() => {\n    Promise.all(\n      endpoints.map((item) =>\n        apiClient.get(item.endpoint).then((response) => [item.label, response.data] as const)\n      )\n    )\n      .then((entries) => setData(Object.fromEntries(entries)))\n      .catch((err: Error) => setError(err.message))\n      .finally(() => setLoading(false));\n  }, []);\n\n  return (\n    <main className=\"dashboard\">\n      <header className=\"dashboard-header\">\n        <div>\n          <p>Live system view</p>\n          <h1>Teacherattendanceportal</h1>\n        </div>\n        <aside className=\"headline-note\">Teachers can mark attendance within 2 minutes of class start</aside>\n      </header>\n      {loading && <p className=\"state\">Loading application data...</p>}\n      {error && <p className=\"state error\">Unable to load data: {error}</p>}\n      {!loading && !error && (\n        <div className=\"dashboard-grid\">\n          {Object.entries(data).map(([label, records]) => (\n            <section className=\"panel\" key={label}>\n              <h2>{label}</h2>\n              <div className=\"record-list\">\n                {records.map((record, index) => (\n                  <article className=\"record-card\" key={String((record as Record<string, unknown>).id ?? index)}>\n                    {Object.entries(record as Record<string, unknown>).map(([key, value]) => (\n                      <span key={key}>\n                        <strong>{key}</strong> {String(value)}\n                      </span>\n                    ))}\n                  </article>\n                ))}\n              </div>\n            </section>\n          ))}\n        </div>\n      )}\n    </main>\n  );\n}\n"
+        },
+        {
+          "path": "services/frontend/src/router.tsx",
+          "description": "Generated project file: services/frontend/src/router.tsx",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "import { createBrowserRouter } from \"react-router-dom\";\n\nimport { TeacherAttendancePortal } from \"./pages/TeacherAttendancePortal\";\n\nexport const router = createBrowserRouter([\n  {\n    path: \"/teacher/attendance\",\n    element: <TeacherAttendancePortal />,\n  },\n]);\n"
+        },
+        {
+          "path": "services/frontend/src/tokens.css",
+          "description": "Generated project file: services/frontend/src/tokens.css",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": ":root {\n  --color-primary: #2f4f7f;\n  --color-primary-dark: #1e3a5f;\n  --color-secondary: #8bc34a;\n  --color-background: #f7f7f7;\n  --color-surface: #ffffff;\n  --color-text: #000000;\n  --color-text-muted: #666666;\n  --color-error: #dc2626;\n  --color-success: #16a34a;\n  --color-warning: #d97706;\n  --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);\n  font-family: Inter, sans-serif;\n  color: var(--color-text);\n  background:\n    radial-gradient(circle at top left, color-mix(in srgb, var(--color-secondary) 22%, transparent) 0, transparent 32%),\n    linear-gradient(180deg, color-mix(in srgb, var(--color-background) 82%, white) 0%, var(--color-background) 100%);\n}\n\n* {\n  box-sizing: border-box;\n}\n\nhtml, body, #root {\n  min-height: 100%;\n}\n\nbody {\n  margin: 0;\n}\n\n.dashboard {\n  min-height: 100vh;\n  padding: 32px;\n}\n\n.dashboard-header {\n  align-items: end;\n  display: grid;\n  gap: 16px;\n  grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);\n  margin-bottom: 28px;\n}\n\n.dashboard-header p {\n  color: var(--color-text-muted);\n  font-size: 14px;\n  font-weight: 600;\n  letter-spacing: 0.04em;\n  margin: 0 0 6px;\n  text-transform: uppercase;\n}\n\n.dashboard-header h1 {\n  font-size: clamp(32px, 4vw, 48px);\n  line-height: 1;\n  margin: 0;\n}\n\n.headline-note {\n  align-self: stretch;\n  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));\n  border-radius: 8px;\n  box-shadow: var(--shadow-soft);\n  color: white;\n  display: flex;\n  font-size: 14px;\n  font-weight: 600;\n  justify-content: center;\n  padding: 18px;\n  text-align: center;\n}\n\n.dashboard-grid {\n  display: grid;\n  gap: 18px;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n}\n\n.panel,\n.state {\n  background: color-mix(in srgb, var(--color-surface) 92%, white);\n  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #d7dde5);\n  border-radius: 8px;\n  box-shadow: var(--shadow-soft);\n  padding: 20px;\n}\n\n.panel h2 {\n  font-size: 18px;\n  margin: 0 0 16px;\n}\n\n.record-list {\n  display: grid;\n  gap: 12px;\n}\n\n.record-card {\n  background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.98));\n  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, #e4ebf1);\n  border-radius: 6px;\n  display: grid;\n  gap: 8px;\n  padding: 14px;\n}\n\n.record-card span {\n  align-items: baseline;\n  display: flex;\n  gap: 12px;\n  justify-content: space-between;\n}\n\n.record-card strong {\n  color: var(--color-text-muted);\n  font-size: 12px;\n  font-weight: 700;\n  text-transform: uppercase;\n}\n\n.state {\n  font-weight: 600;\n}\n\n.error {\n  color: var(--color-error);\n}\n\n@media (max-width: 860px) {\n  .dashboard {\n    padding: 20px;\n  }\n\n  .dashboard-header {\n    grid-template-columns: 1fr;\n  }\n}\n"
+        },
+        {
+          "path": "services/frontend/src/vite-env.d.ts",
+          "description": "Generated project file: services/frontend/src/vite-env.d.ts",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "/// <reference types=\"vite/client\" />\n"
+        },
+        {
+          "path": "services/frontend/tsconfig.app.json",
+          "description": "Generated project file: services/frontend/tsconfig.app.json",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "{ \"extends\": \"./tsconfig.json\" }\n"
+        },
+        {
+          "path": "services/frontend/tsconfig.json",
+          "description": "Generated project file: services/frontend/tsconfig.json",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2020\",\n    \"useDefineForClassFields\": true,\n    \"lib\": [\"DOM\", \"DOM.Iterable\", \"ES2020\"],\n    \"allowJs\": false,\n    \"skipLibCheck\": true,\n    \"esModuleInterop\": true,\n    \"allowSyntheticDefaultImports\": true,\n    \"strict\": true,\n    \"forceConsistentCasingInFileNames\": true,\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"Node\",\n    \"resolveJsonModule\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"jsx\": \"react-jsx\"\n  },\n  \"include\": [\"src\"]\n}\n"
+        },
+        {
+          "path": "services/frontend/tsconfig.node.json",
+          "description": "Generated project file: services/frontend/tsconfig.node.json",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "{ \"extends\": \"./tsconfig.json\" }\n"
+        },
+        {
+          "path": "services/frontend/vite.config.ts",
+          "description": "Generated project file: services/frontend/vite.config.ts",
+          "feature_ids": [],
+          "screen_id": null,
+          "content": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  server: {\n    port: 5173,\n  },\n});\n"
         }
-      ],
-      "components": [
-        {
-          "id": "COMP001",
-          "name": "NavigationMenu",
-          "type": "nav",
-          "used_in_screens": [
-            "S001"
-          ],
-          "arch_component_ref": "C001",
-          "props": [],
-          "states": [
-            "loading",
-            "populated"
-          ],
-          "interactions": [
-            {
-              "trigger": "onClick",
-              "action": "Navigate to selected screen"
-            }
-          ]
-        },
-        {
-          "id": "COMP002",
-          "name": "AttendanceMarkingForm",
-          "type": "form",
-          "used_in_screens": [
-            "S001"
-          ],
-          "arch_component_ref": "C001",
-          "props": [
-            {
-              "name": "studentId",
-              "type": "string",
-              "required": true,
-              "description": "UUID of the student"
-            },
-            {
-              "name": "attendanceDate",
-              "type": "date",
-              "required": true,
-              "description": "Date of attendance"
-            },
-            {
-              "name": "attended",
-              "type": "boolean",
-              "required": true,
-              "description": "Whether the student attended"
-            }
-          ],
-          "states": [
-            "loading",
-            "empty",
-            "populated",
-            "error"
-          ],
-          "interactions": [
-            {
-              "trigger": "onSubmit",
-              "action": "Submit attendance data to API"
-            }
-          ]
-        },
-        {
-          "id": "COMP003",
-          "name": "AttendanceReport",
-          "type": "table",
-          "used_in_screens": [
-            "S001"
-          ],
-          "arch_component_ref": "C002",
-          "props": [
-            {
-              "name": "reportData",
-              "type": "array",
-              "required": true,
-              "description": "Attendance data for the class"
-            }
-          ],
-          "states": [
-            "loading",
-            "empty",
-            "populated",
-            "error"
-          ],
-          "interactions": [
-            {
-              "trigger": "onRowClick",
-              "action": "Navigate to student profile"
-            }
-          ]
-        },
-        {
-          "id": "COMP004",
-          "name": "ReportFilters",
-          "type": "filter",
-          "used_in_screens": [
-            "S002"
-          ],
-          "arch_component_ref": "C002",
-          "props": [
-            {
-              "name": "filterOptions",
-              "type": "array",
-              "required": true,
-              "description": "Filter options for attendance reports"
-            }
-          ],
-          "states": [
-            "loading",
-            "populated"
-          ],
-          "interactions": [
-            {
-              "trigger": "onFilterChange",
-              "action": "Update report data"
-            }
-          ]
-        },
-        {
-          "id": "COMP005",
-          "name": "AttendanceReportTable",
-          "type": "table",
-          "used_in_screens": [
-            "S002"
-          ],
-          "arch_component_ref": "C002",
-          "props": [
-            {
-              "name": "reportData",
-              "type": "array",
-              "required": true,
-              "description": "Attendance data for the school"
-            }
-          ],
-          "states": [
-            "loading",
-            "empty",
-            "populated",
-            "error"
-          ],
-          "interactions": [
-            {
-              "trigger": "onRowClick",
-              "action": "Navigate to student profile"
-            }
-          ]
-        },
-        {
-          "id": "ux_c005",
-          "name": "Attendance Mobile App Experience",
-          "type": "card",
-          "arch_component_ref": "C005",
-          "used_in_screens": [
-            "S001"
-          ],
-          "states": [
-            "default",
-            "loading",
-            "error"
-          ],
-          "interactions": [
-            "Supports Renders attendance marking and reporting screens for teachers and administrators on mobile devices"
-          ],
-          "props": [
-            {
-              "name": "feature_ids",
-              "type": "string[]",
-              "description": "F001, F002"
-            }
-          ]
-        }
-      ],
-      "design_tokens": {
-        "colors": {
-          "primary": "#2563eb",
-          "primary_dark": "#1e3a5f",
-          "secondary": "#16a34a",
-          "background": "#f8fafc",
-          "surface": "#ffffff",
-          "text_primary": "#0f172a",
-          "text_secondary": "#64748b",
-          "error": "#dc2626",
-          "success": "#16a34a",
-          "warning": "#d97706"
-        },
-        "typography": {
-          "font_family": "Inter, sans-serif",
-          "scale": {
-            "xs": "12px",
-            "sm": "14px",
-            "base": "16px",
-            "lg": "18px",
-            "xl": "24px",
-            "2xl": "32px"
-          },
-          "weights": {
-            "regular": 400,
-            "medium": 500,
-            "bold": 700
-          }
-        },
-        "spacing": {
-          "xs": "4px",
-          "sm": "8px",
-          "md": "16px",
-          "lg": "24px",
-          "xl": "40px",
-          "2xl": "64px"
-        },
-        "breakpoints": {
-          "mobile": "640px",
-          "tablet": "1024px",
-          "desktop": "1280px"
-        },
-        "border_radius": {
-          "sm": "4px",
-          "md": "8px",
-          "lg": "16px",
-          "full": "9999px"
-        },
-        "shadows": {
-          "sm": "0 1px 3px rgba(0,0,0,0.12)",
-          "md": "0 4px 12px rgba(0,0,0,0.10)",
-          "lg": "0 8px 24px rgba(0,0,0,0.08)"
-        }
-      },
-      "interaction_flows": [
-        {
-          "id": "IF001",
-          "name": "Mark attendance",
-          "user_story_ref": "As a teacher I want to mark attendance for my students",
-          "steps": [
-            {
-              "step": 1,
-              "screen": "S001",
-              "action": "Teacher navigates to attendance marking form"
-            },
-            {
-              "step": 2,
-              "screen": "S001",
-              "action": "Teacher submits attendance data"
-            },
-            {
-              "step": 3,
-              "screen": "S001",
-              "action": "Attendance data is sent to API"
-            }
-          ]
-        },
-        {
-          "id": "IF002",
-          "name": "View attendance report",
-          "user_story_ref": "As an admin I want to view attendance reports for the school",
-          "steps": [
-            {
-              "step": 1,
-              "screen": "S002",
-              "action": "Admin navigates to attendance report screen"
-            },
-            {
-              "step": 2,
-              "screen": "S002",
-              "action": "Admin views attendance report data"
-            },
-            {
-              "step": 3,
-              "screen": "S002",
-              "action": "Admin can export report to CSV"
-            }
-          ]
-        }
-      ],
-      "handoff_notes": "Per-screen testing notes for the Testing agent: S001 - Verify attendance marking form submission; S002 - Verify attendance report data and filtering.",
-      "navigation": {
-        "primary": [
-          {
-            "label": "Teacher Attendance Dashboard",
-            "route": "/teacher/dashboard",
-            "screen_id": "S001"
-          }
-        ],
-        "default_screen": "S001"
-      }
+      ]
     },
-    "figma_payload": {
-      "project": "School Attendance System",
-      "design_version": "1.0",
-      "styles": {
-        "colors": {
-          "primary": {
-            "r": 0.1451,
-            "g": 0.3882,
-            "b": 0.9216
-          },
-          "primary_dark": {
-            "r": 0.1176,
-            "g": 0.2275,
-            "b": 0.3725
-          },
-          "secondary": {
-            "r": 0.0863,
-            "g": 0.6392,
-            "b": 0.2902
-          },
-          "background": {
-            "r": 0.9725,
-            "g": 0.9804,
-            "b": 0.9882
-          },
-          "surface": {
-            "r": 1.0,
-            "g": 1.0,
-            "b": 1.0
-          },
-          "text_primary": {
-            "r": 0.0588,
-            "g": 0.0902,
-            "b": 0.1647
-          },
-          "text_secondary": {
-            "r": 0.3922,
-            "g": 0.4549,
-            "b": 0.5451
-          },
-          "error": {
-            "r": 0.8627,
-            "g": 0.149,
-            "b": 0.149
-          },
-          "success": {
-            "r": 0.0863,
-            "g": 0.6392,
-            "b": 0.2902
-          },
-          "warning": {
-            "r": 0.851,
-            "g": 0.4667,
-            "b": 0.0235
-          }
-        },
-        "colorsHex": {
-          "primary": "#2563eb",
-          "primary_dark": "#1e3a5f",
-          "secondary": "#16a34a",
-          "background": "#f8fafc",
-          "surface": "#ffffff",
-          "text_primary": "#0f172a",
-          "text_secondary": "#64748b",
-          "error": "#dc2626",
-          "success": "#16a34a",
-          "warning": "#d97706"
-        },
-        "cornerRadius": {
-          "sm": 4.0,
-          "md": 8.0,
-          "lg": 16.0,
-          "full": 9999
-        },
-        "fontFamily": "Inter, sans-serif",
-        "fontSize": {
-          "xs": 12.0,
-          "sm": 14.0,
-          "base": 16.0,
-          "lg": 18.0,
-          "xl": 24.0,
-          "2xl": 32.0
-        },
-        "fontWeight": {
-          "regular": 400,
-          "medium": 500,
-          "bold": 700
-        }
-      },
-      "pages": [
-        {
-          "name": "S001 \u2014 Teacher Attendance Dashboard",
-          "frame": {
-            "nodeType": "SCREEN_FRAME",
-            "name": "Teacher Attendance Dashboard",
-            "route": "/teacher/dashboard",
-            "x": 0,
-            "y": 0,
-            "w": 1440,
-            "h": 748,
-            "backgroundHex": "#f8fafc",
-            "children": [
-              {
-                "nodeType": "SECTION_FRAME",
-                "name": "SEC001_Header with navigation",
-                "position": "header",
-                "x": 0,
-                "y": 0,
-                "w": 1440,
-                "h": 72,
-                "description": "Navigation menu and attendance summary",
-                "children": [
-                  {
-                    "name": "COMP001_NavigationMenu",
-                    "componentRef": "COMP001",
-                    "x": 0,
-                    "y": 16,
-                    "w": 708,
-                    "h": 40,
-                    "states": [
-                      "loading",
-                      "populated"
-                    ],
-                    "nodeType": "NAVBAR",
-                    "label": "NavigationMenu\n(nav)",
-                    "items": "Nav items",
-                    "fillHex": "#ffffff",
-                    "strokeHex": "#64748b",
-                    "primaryHex": "#2563eb",
-                    "textHex": "#0f172a"
-                  },
-                  {
-                    "name": "ux_c005_Attendance Mobile App Experience",
-                    "componentRef": "ux_c005",
-                    "x": 732,
-                    "y": 16,
-                    "w": 708,
-                    "h": 40,
-                    "states": [
-                      "default",
-                      "loading",
-                      "error"
-                    ],
-                    "nodeType": "CARD",
-                    "label": "Attendance Mobile App Experience\n(card)",
-                    "fillHex": "#ffffff",
-                    "strokeHex": "#64748b",
-                    "primaryHex": "#2563eb",
-                    "textHex": "#0f172a"
-                  }
-                ]
-              },
-              {
-                "nodeType": "SECTION_FRAME",
-                "name": "SEC002_Attendance marking form",
-                "position": "main",
-                "x": 284,
-                "y": 96,
-                "w": 1132,
-                "h": 260,
-                "description": "Form for marking student attendance",
-                "children": [
-                  {
-                    "name": "COMP002_AttendanceMarkingForm",
-                    "componentRef": "COMP002",
-                    "x": 0,
-                    "y": 0,
-                    "w": 1132,
-                    "h": 260,
-                    "states": [
-                      "loading",
-                      "empty",
-                      "populated",
-                      "error"
-                    ],
-                    "nodeType": "FORM",
-                    "label": "AttendanceMarkingForm\n(form)",
-                    "fields": [
-                      "studentId",
-                      "attendanceDate",
-                      "attended"
-                    ],
-                    "fillHex": "#ffffff",
-                    "strokeHex": "#64748b",
-                    "primaryHex": "#2563eb",
-                    "textHex": "#0f172a"
-                  }
-                ]
-              },
-              {
-                "nodeType": "SECTION_FRAME",
-                "name": "SEC003_Attendance report",
-                "position": "main",
-                "x": 284,
-                "y": 404,
-                "w": 1132,
-                "h": 320,
-                "description": "Report showing attendance data for the class",
-                "children": [
-                  {
-                    "name": "COMP003_AttendanceReport",
-                    "componentRef": "COMP003",
-                    "x": 0,
-                    "y": 0,
-                    "w": 1132,
-                    "h": 320,
-                    "states": [
-                      "loading",
-                      "empty",
-                      "populated",
-                      "error"
-                    ],
-                    "nodeType": "TABLE",
-                    "label": "AttendanceReport\n(table)",
-                    "columns": [
-                      "reportData"
-                    ],
-                    "fillHex": "#ffffff",
-                    "strokeHex": "#64748b",
-                    "primaryHex": "#2563eb",
-                    "textHex": "#0f172a"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "S002 \u2014 Admin Attendance Report",
-          "frame": {
-            "nodeType": "SCREEN_FRAME",
-            "name": "Admin Attendance Report",
-            "route": "/admin/report",
-            "x": 0,
-            "y": 0,
-            "w": 1440,
-            "h": 440,
-            "backgroundHex": "#f8fafc",
-            "children": [
-              {
-                "nodeType": "SECTION_FRAME",
-                "name": "SEC004_Header with filters",
-                "position": "header",
-                "x": 0,
-                "y": 0,
-                "w": 1440,
-                "h": 72,
-                "description": "Filters for attendance reports",
-                "children": [
-                  {
-                    "name": "COMP004_ReportFilters",
-                    "componentRef": "COMP004",
-                    "x": 0,
-                    "y": 16,
-                    "w": 1440,
-                    "h": 40,
-                    "states": [
-                      "loading",
-                      "populated"
-                    ],
-                    "nodeType": "FILTER_BAR",
-                    "label": "ReportFilters\n(filter)",
-                    "fillHex": "#ffffff",
-                    "strokeHex": "#64748b",
-                    "primaryHex": "#2563eb",
-                    "textHex": "#0f172a"
-                  }
-                ]
-              },
-              {
-                "nodeType": "SECTION_FRAME",
-                "name": "SEC005_Attendance report table",
-                "position": "main",
-                "x": 24,
-                "y": 96,
-                "w": 1392,
-                "h": 320,
-                "description": "Table showing attendance data for the school",
-                "children": [
-                  {
-                    "name": "COMP005_AttendanceReportTable",
-                    "componentRef": "COMP005",
-                    "x": 0,
-                    "y": 0,
-                    "w": 1392,
-                    "h": 320,
-                    "states": [
-                      "loading",
-                      "empty",
-                      "populated",
-                      "error"
-                    ],
-                    "nodeType": "TABLE",
-                    "label": "AttendanceReportTable\n(table)",
-                    "columns": [
-                      "reportData"
-                    ],
-                    "fillHex": "#ffffff",
-                    "strokeHex": "#64748b",
-                    "primaryHex": "#2563eb",
-                    "textHex": "#0f172a"
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "navigation": {
-        "primary": [
-          {
-            "label": "Teacher Attendance Dashboard",
-            "route": "/teacher/dashboard",
-            "screen_id": "S001"
-          }
-        ],
-        "default_screen": "S001"
-      }
-    },
-    "output_dir": "R:\\VirtualAI-Office\\outputs\\design\\School_Attendance_System",
-    "output_slug": "School_Attendance_System",
-    "files": [
-      "design.json",
-      "figma_payload.json",
-      "tokens.css"
-    ]
+    "output_dir": "R:\\VirtualAI-Office\\outputs\\developer\\school-attendance-system",
+    "files_written": 19
   }
 }
