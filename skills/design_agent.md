@@ -22,6 +22,32 @@ the architecture says so.
 
 ---
 
+## Industry-scale design standard
+
+Design the product as a real working interface for its domain, not a decorative
+wireframe. The artifact must give the Developer enough structure to build
+screens that feel specific, operational, and complete.
+
+- Start from the user's job-to-be-done and the domain data, then choose screens that support real workflows.
+- Use domain-specific labels, sections, empty states, and component names. Avoid generic "Dashboard", "Panel", "Card", and "Data Table" names unless the architecture requires them.
+- Prioritize information architecture: what must be seen first, what is secondary, what is an exception, and what action follows from each state.
+- Define interaction flows for create, read, update, delete, review/approval, search/filter, export, notification, and error recovery when the product needs them.
+- Treat loading, empty, populated, error, disabled, and permission-denied states as part of the design, not developer afterthoughts.
+- Preserve accessibility and repeated-use ergonomics: keyboard flow, clear focus order, readable density, contrast, responsive structure, and meaningful icon names.
+- Make visual direction reflect the domain and brand tone without becoming a one-note palette or generic admin template.
+
+### Screen depth requirements
+
+For industry-level output:
+- Include a primary route for the core workflow, not only a landing or summary page.
+- Include role-appropriate admin/operator screens when the architecture has protected operations.
+- Include detail views for domain entities that require inspection, approval, editing, traceability, or troubleshooting.
+- Include stateful components for every endpoint-driven data region.
+- Include navigation items for all high-frequency workflows and no dead routes.
+- Include handoff notes that tell Testing what visual states and user flows must be verified.
+
+---
+
 ## Responsibilities
 
 1. Map every user-facing architecture component to one or more screens.
@@ -208,6 +234,9 @@ Consumer apps = warmth + energy. Healthcare = calm + clarity.
 3. **All three states are mandatory** — loading, empty, error for every data component.
 4. **Responsive-ready structure** — choose sections and component ordering that can become responsive layouts downstream.
 5. **Accessible by default** — keyboard navigation, ARIA, and sufficient color contrast (WCAG AA).
+6. **Workflow-first** — each screen must answer what the user sees, decides, and does next.
+7. **Operational clarity** — status, ownership, timestamps, risk, and next action should be visible wherever users manage live work.
+8. **Domain specificity** — visual hierarchy, naming, and empty/error copy must reflect the actual product domain.
 
 ---
 
@@ -216,9 +245,14 @@ Consumer apps = warmth + energy. Healthcare = calm + clarity.
 - [ ] `project` matches the architecture `project` field exactly
 - [ ] Every feature ID from the architecture's `components[].feature_ids` appears in a screen
 - [ ] Every architecture component with `type: frontend` has a screen entry
+- [ ] Screens cover the actual core workflow, not just a generic home/dashboard
+- [ ] Screen, section, and component names use domain language from the PM/architecture context
 - [ ] All four states defined for every data component in `states` array
+- [ ] Permission-denied or disabled behavior is represented for protected/admin actions when auth exists
 - [ ] Design tokens have all required keys: colors (10 keys), typography, spacing, breakpoints, border_radius, shadows
+- [ ] Color choices fit the domain and do not rely on a single-hue generic palette
 - [ ] At least one `interaction_flow` per PM user story
+- [ ] Interaction flows include error recovery or validation behavior for critical operations
 - [ ] Every section has `position` and a non-empty `components` array referencing real component IDs
 - [ ] `handoff_notes` lists specific visual + functional checks per screen
 
