@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "skill-generator": {
+      "source": "smithery.ai",
+      "sourceType": "well-known",
+      "computedHash": "672b13f3dfc217bf521e88edbb2fe11f7fb175f2c9594faaf693dfe6b5488797"
+    }
+  }
+}
