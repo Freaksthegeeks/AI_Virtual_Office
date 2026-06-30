@@ -1,0 +1,803 @@
+{
+  "stage": "design",
+  "project": "School Attendance System",
+  "latest_payload": {
+    "project": "School Attendance System",
+    "design": {
+      "project": "School Attendance System",
+      "design_version": "1.0",
+      "screens": [
+        {
+          "id": "S001",
+          "name": "Teacher Attendance Dashboard",
+          "route": "/teacher/dashboard",
+          "feature_ids": [
+            "F001",
+            "F002",
+            "F003",
+            "F004"
+          ],
+          "layout": "sidebar-main",
+          "sections": [
+            {
+              "id": "SEC001",
+              "name": "Header with navigation",
+              "position": "header",
+              "components": [
+                "COMP001",
+                "ux_c005"
+              ],
+              "description": "Navigation menu and attendance summary",
+              "geometry": {
+                "x": 0,
+                "y": 0,
+                "w": 1440,
+                "h": 72,
+                "placements": [
+                  {
+                    "component_id": "COMP001",
+                    "x": 0,
+                    "y": 16,
+                    "w": 708,
+                    "h": 40
+                  },
+                  {
+                    "component_id": "ux_c005",
+                    "x": 732,
+                    "y": 16,
+                    "w": 708,
+                    "h": 40
+                  }
+                ]
+              }
+            },
+            {
+              "id": "SEC002",
+              "name": "Attendance marking form",
+              "position": "main",
+              "components": [
+                "COMP002"
+              ],
+              "description": "Form for marking student attendance",
+              "geometry": {
+                "x": 284,
+                "y": 96,
+                "w": 1132,
+                "h": 260,
+                "placements": [
+                  {
+                    "component_id": "COMP002",
+                    "x": 284,
+                    "y": 96,
+                    "w": 1132,
+                    "h": 260
+                  }
+                ]
+              }
+            },
+            {
+              "id": "SEC003",
+              "name": "Attendance report",
+              "position": "main",
+              "components": [
+                "COMP003"
+              ],
+              "description": "Report showing attendance data for the class",
+              "geometry": {
+                "x": 284,
+                "y": 404,
+                "w": 1132,
+                "h": 320,
+                "placements": [
+                  {
+                    "component_id": "COMP003",
+                    "x": 284,
+                    "y": 404,
+                    "w": 1132,
+                    "h": 320
+                  }
+                ]
+              }
+            }
+          ],
+          "entry_points": [
+            "From navigation menu"
+          ],
+          "exit_points": [
+            "Navigate to student profile"
+          ],
+          "geometry": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 748,
+            "layout": "sidebar-main"
+          }
+        },
+        {
+          "id": "S002",
+          "name": "Admin Attendance Report",
+          "route": "/admin/report",
+          "feature_ids": [
+            "F001",
+            "F002",
+            "F003"
+          ],
+          "layout": "full-width",
+          "sections": [
+            {
+              "id": "SEC004",
+              "name": "Header with filters",
+              "position": "header",
+              "components": [
+                "COMP004"
+              ],
+              "description": "Filters for attendance reports",
+              "geometry": {
+                "x": 0,
+                "y": 0,
+                "w": 1440,
+                "h": 72,
+                "placements": [
+                  {
+                    "component_id": "COMP004",
+                    "x": 0,
+                    "y": 16,
+                    "w": 1440,
+                    "h": 40
+                  }
+                ]
+              }
+            },
+            {
+              "id": "SEC005",
+              "name": "Attendance report table",
+              "position": "main",
+              "components": [
+                "COMP005"
+              ],
+              "description": "Table showing attendance data for the school",
+              "geometry": {
+                "x": 24,
+                "y": 96,
+                "w": 1392,
+                "h": 320,
+                "placements": [
+                  {
+                    "component_id": "COMP005",
+                    "x": 24,
+                    "y": 96,
+                    "w": 1392,
+                    "h": 320
+                  }
+                ]
+              }
+            }
+          ],
+          "entry_points": [
+            "From navigation menu"
+          ],
+          "exit_points": [
+            "Export report to CSV"
+          ],
+          "geometry": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 440,
+            "layout": "full-width"
+          }
+        }
+      ],
+      "components": [
+        {
+          "id": "COMP001",
+          "name": "NavigationMenu",
+          "type": "nav",
+          "used_in_screens": [
+            "S001"
+          ],
+          "arch_component_ref": "C001",
+          "props": [],
+          "states": [
+            "loading",
+            "populated"
+          ],
+          "interactions": [
+            {
+              "trigger": "onClick",
+              "action": "Navigate to selected screen"
+            }
+          ]
+        },
+        {
+          "id": "COMP002",
+          "name": "AttendanceMarkingForm",
+          "type": "form",
+          "used_in_screens": [
+            "S001"
+          ],
+          "arch_component_ref": "C001",
+          "props": [
+            {
+              "name": "studentId",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the student"
+            },
+            {
+              "name": "attendanceDate",
+              "type": "date",
+              "required": true,
+              "description": "Date of attendance"
+            },
+            {
+              "name": "attended",
+              "type": "boolean",
+              "required": true,
+              "description": "Whether the student attended"
+            }
+          ],
+          "states": [
+            "loading",
+            "empty",
+            "populated",
+            "error"
+          ],
+          "interactions": [
+            {
+              "trigger": "onSubmit",
+              "action": "Submit attendance data to API"
+            }
+          ]
+        },
+        {
+          "id": "COMP003",
+          "name": "AttendanceReport",
+          "type": "table",
+          "used_in_screens": [
+            "S001"
+          ],
+          "arch_component_ref": "C002",
+          "props": [
+            {
+              "name": "reportData",
+              "type": "array",
+              "required": true,
+              "description": "Attendance data for the class"
+            }
+          ],
+          "states": [
+            "loading",
+            "empty",
+            "populated",
+            "error"
+          ],
+          "interactions": [
+            {
+              "trigger": "onRowClick",
+              "action": "Navigate to student profile"
+            }
+          ]
+        },
+        {
+          "id": "COMP004",
+          "name": "ReportFilters",
+          "type": "filter",
+          "used_in_screens": [
+            "S002"
+          ],
+          "arch_component_ref": "C002",
+          "props": [
+            {
+              "name": "filterOptions",
+              "type": "array",
+              "required": true,
+              "description": "Filter options for attendance reports"
+            }
+          ],
+          "states": [
+            "loading",
+            "populated"
+          ],
+          "interactions": [
+            {
+              "trigger": "onFilterChange",
+              "action": "Update report data"
+            }
+          ]
+        },
+        {
+          "id": "COMP005",
+          "name": "AttendanceReportTable",
+          "type": "table",
+          "used_in_screens": [
+            "S002"
+          ],
+          "arch_component_ref": "C002",
+          "props": [
+            {
+              "name": "reportData",
+              "type": "array",
+              "required": true,
+              "description": "Attendance data for the school"
+            }
+          ],
+          "states": [
+            "loading",
+            "empty",
+            "populated",
+            "error"
+          ],
+          "interactions": [
+            {
+              "trigger": "onRowClick",
+              "action": "Navigate to student profile"
+            }
+          ]
+        },
+        {
+          "id": "ux_c005",
+          "name": "Attendance Mobile App Experience",
+          "type": "card",
+          "arch_component_ref": "C005",
+          "used_in_screens": [
+            "S001"
+          ],
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "interactions": [
+            "Supports Renders attendance marking and reporting screens for teachers and administrators on mobile devices"
+          ],
+          "props": [
+            {
+              "name": "feature_ids",
+              "type": "string[]",
+              "description": "F001, F002"
+            }
+          ]
+        }
+      ],
+      "design_tokens": {
+        "colors": {
+          "primary": "#2563eb",
+          "primary_dark": "#1e3a5f",
+          "secondary": "#16a34a",
+          "background": "#f8fafc",
+          "surface": "#ffffff",
+          "text_primary": "#0f172a",
+          "text_secondary": "#64748b",
+          "error": "#dc2626",
+          "success": "#16a34a",
+          "warning": "#d97706"
+        },
+        "typography": {
+          "font_family": "Inter, sans-serif",
+          "scale": {
+            "xs": "12px",
+            "sm": "14px",
+            "base": "16px",
+            "lg": "18px",
+            "xl": "24px",
+            "2xl": "32px"
+          },
+          "weights": {
+            "regular": 400,
+            "medium": 500,
+            "bold": 700
+          }
+        },
+        "spacing": {
+          "xs": "4px",
+          "sm": "8px",
+          "md": "16px",
+          "lg": "24px",
+          "xl": "40px",
+          "2xl": "64px"
+        },
+        "breakpoints": {
+          "mobile": "640px",
+          "tablet": "1024px",
+          "desktop": "1280px"
+        },
+        "border_radius": {
+          "sm": "4px",
+          "md": "8px",
+          "lg": "16px",
+          "full": "9999px"
+        },
+        "shadows": {
+          "sm": "0 1px 3px rgba(0,0,0,0.12)",
+          "md": "0 4px 12px rgba(0,0,0,0.10)",
+          "lg": "0 8px 24px rgba(0,0,0,0.08)"
+        }
+      },
+      "interaction_flows": [
+        {
+          "id": "IF001",
+          "name": "Mark attendance",
+          "user_story_ref": "As a teacher I want to mark attendance for my students",
+          "steps": [
+            {
+              "step": 1,
+              "screen": "S001",
+              "action": "Teacher navigates to attendance marking form"
+            },
+            {
+              "step": 2,
+              "screen": "S001",
+              "action": "Teacher submits attendance data"
+            },
+            {
+              "step": 3,
+              "screen": "S001",
+              "action": "Attendance data is sent to API"
+            }
+          ]
+        },
+        {
+          "id": "IF002",
+          "name": "View attendance report",
+          "user_story_ref": "As an admin I want to view attendance reports for the school",
+          "steps": [
+            {
+              "step": 1,
+              "screen": "S002",
+              "action": "Admin navigates to attendance report screen"
+            },
+            {
+              "step": 2,
+              "screen": "S002",
+              "action": "Admin views attendance report data"
+            },
+            {
+              "step": 3,
+              "screen": "S002",
+              "action": "Admin can export report to CSV"
+            }
+          ]
+        }
+      ],
+      "handoff_notes": "Per-screen testing notes for the Testing agent: S001 - Verify attendance marking form submission; S002 - Verify attendance report data and filtering.",
+      "navigation": {
+        "primary": [
+          {
+            "label": "Teacher Attendance Dashboard",
+            "route": "/teacher/dashboard",
+            "screen_id": "S001"
+          }
+        ],
+        "default_screen": "S001"
+      }
+    },
+    "figma_payload": {
+      "project": "School Attendance System",
+      "design_version": "1.0",
+      "styles": {
+        "colors": {
+          "primary": {
+            "r": 0.1451,
+            "g": 0.3882,
+            "b": 0.9216
+          },
+          "primary_dark": {
+            "r": 0.1176,
+            "g": 0.2275,
+            "b": 0.3725
+          },
+          "secondary": {
+            "r": 0.0863,
+            "g": 0.6392,
+            "b": 0.2902
+          },
+          "background": {
+            "r": 0.9725,
+            "g": 0.9804,
+            "b": 0.9882
+          },
+          "surface": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0
+          },
+          "text_primary": {
+            "r": 0.0588,
+            "g": 0.0902,
+            "b": 0.1647
+          },
+          "text_secondary": {
+            "r": 0.3922,
+            "g": 0.4549,
+            "b": 0.5451
+          },
+          "error": {
+            "r": 0.8627,
+            "g": 0.149,
+            "b": 0.149
+          },
+          "success": {
+            "r": 0.0863,
+            "g": 0.6392,
+            "b": 0.2902
+          },
+          "warning": {
+            "r": 0.851,
+            "g": 0.4667,
+            "b": 0.0235
+          }
+        },
+        "colorsHex": {
+          "primary": "#2563eb",
+          "primary_dark": "#1e3a5f",
+          "secondary": "#16a34a",
+          "background": "#f8fafc",
+          "surface": "#ffffff",
+          "text_primary": "#0f172a",
+          "text_secondary": "#64748b",
+          "error": "#dc2626",
+          "success": "#16a34a",
+          "warning": "#d97706"
+        },
+        "cornerRadius": {
+          "sm": 4.0,
+          "md": 8.0,
+          "lg": 16.0,
+          "full": 9999
+        },
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": {
+          "xs": 12.0,
+          "sm": 14.0,
+          "base": 16.0,
+          "lg": 18.0,
+          "xl": 24.0,
+          "2xl": 32.0
+        },
+        "fontWeight": {
+          "regular": 400,
+          "medium": 500,
+          "bold": 700
+        }
+      },
+      "pages": [
+        {
+          "name": "S001 \u2014 Teacher Attendance Dashboard",
+          "frame": {
+            "nodeType": "SCREEN_FRAME",
+            "name": "Teacher Attendance Dashboard",
+            "route": "/teacher/dashboard",
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 748,
+            "backgroundHex": "#f8fafc",
+            "children": [
+              {
+                "nodeType": "SECTION_FRAME",
+                "name": "SEC001_Header with navigation",
+                "position": "header",
+                "x": 0,
+                "y": 0,
+                "w": 1440,
+                "h": 72,
+                "description": "Navigation menu and attendance summary",
+                "children": [
+                  {
+                    "name": "COMP001_NavigationMenu",
+                    "componentRef": "COMP001",
+                    "x": 0,
+                    "y": 16,
+                    "w": 708,
+                    "h": 40,
+                    "states": [
+                      "loading",
+                      "populated"
+                    ],
+                    "nodeType": "NAVBAR",
+                    "label": "NavigationMenu\n(nav)",
+                    "items": "Nav items",
+                    "fillHex": "#ffffff",
+                    "strokeHex": "#64748b",
+                    "primaryHex": "#2563eb",
+                    "textHex": "#0f172a"
+                  },
+                  {
+                    "name": "ux_c005_Attendance Mobile App Experience",
+                    "componentRef": "ux_c005",
+                    "x": 732,
+                    "y": 16,
+                    "w": 708,
+                    "h": 40,
+                    "states": [
+                      "default",
+                      "loading",
+                      "error"
+                    ],
+                    "nodeType": "CARD",
+                    "label": "Attendance Mobile App Experience\n(card)",
+                    "fillHex": "#ffffff",
+                    "strokeHex": "#64748b",
+                    "primaryHex": "#2563eb",
+                    "textHex": "#0f172a"
+                  }
+                ]
+              },
+              {
+                "nodeType": "SECTION_FRAME",
+                "name": "SEC002_Attendance marking form",
+                "position": "main",
+                "x": 284,
+                "y": 96,
+                "w": 1132,
+                "h": 260,
+                "description": "Form for marking student attendance",
+                "children": [
+                  {
+                    "name": "COMP002_AttendanceMarkingForm",
+                    "componentRef": "COMP002",
+                    "x": 0,
+                    "y": 0,
+                    "w": 1132,
+                    "h": 260,
+                    "states": [
+                      "loading",
+                      "empty",
+                      "populated",
+                      "error"
+                    ],
+                    "nodeType": "FORM",
+                    "label": "AttendanceMarkingForm\n(form)",
+                    "fields": [
+                      "studentId",
+                      "attendanceDate",
+                      "attended"
+                    ],
+                    "fillHex": "#ffffff",
+                    "strokeHex": "#64748b",
+                    "primaryHex": "#2563eb",
+                    "textHex": "#0f172a"
+                  }
+                ]
+              },
+              {
+                "nodeType": "SECTION_FRAME",
+                "name": "SEC003_Attendance report",
+                "position": "main",
+                "x": 284,
+                "y": 404,
+                "w": 1132,
+                "h": 320,
+                "description": "Report showing attendance data for the class",
+                "children": [
+                  {
+                    "name": "COMP003_AttendanceReport",
+                    "componentRef": "COMP003",
+                    "x": 0,
+                    "y": 0,
+                    "w": 1132,
+                    "h": 320,
+                    "states": [
+                      "loading",
+                      "empty",
+                      "populated",
+                      "error"
+                    ],
+                    "nodeType": "TABLE",
+                    "label": "AttendanceReport\n(table)",
+                    "columns": [
+                      "reportData"
+                    ],
+                    "fillHex": "#ffffff",
+                    "strokeHex": "#64748b",
+                    "primaryHex": "#2563eb",
+                    "textHex": "#0f172a"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "S002 \u2014 Admin Attendance Report",
+          "frame": {
+            "nodeType": "SCREEN_FRAME",
+            "name": "Admin Attendance Report",
+            "route": "/admin/report",
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 440,
+            "backgroundHex": "#f8fafc",
+            "children": [
+              {
+                "nodeType": "SECTION_FRAME",
+                "name": "SEC004_Header with filters",
+                "position": "header",
+                "x": 0,
+                "y": 0,
+                "w": 1440,
+                "h": 72,
+                "description": "Filters for attendance reports",
+                "children": [
+                  {
+                    "name": "COMP004_ReportFilters",
+                    "componentRef": "COMP004",
+                    "x": 0,
+                    "y": 16,
+                    "w": 1440,
+                    "h": 40,
+                    "states": [
+                      "loading",
+                      "populated"
+                    ],
+                    "nodeType": "FILTER_BAR",
+                    "label": "ReportFilters\n(filter)",
+                    "fillHex": "#ffffff",
+                    "strokeHex": "#64748b",
+                    "primaryHex": "#2563eb",
+                    "textHex": "#0f172a"
+                  }
+                ]
+              },
+              {
+                "nodeType": "SECTION_FRAME",
+                "name": "SEC005_Attendance report table",
+                "position": "main",
+                "x": 24,
+                "y": 96,
+                "w": 1392,
+                "h": 320,
+                "description": "Table showing attendance data for the school",
+                "children": [
+                  {
+                    "name": "COMP005_AttendanceReportTable",
+                    "componentRef": "COMP005",
+                    "x": 0,
+                    "y": 0,
+                    "w": 1392,
+                    "h": 320,
+                    "states": [
+                      "loading",
+                      "empty",
+                      "populated",
+                      "error"
+                    ],
+                    "nodeType": "TABLE",
+                    "label": "AttendanceReportTable\n(table)",
+                    "columns": [
+                      "reportData"
+                    ],
+                    "fillHex": "#ffffff",
+                    "strokeHex": "#64748b",
+                    "primaryHex": "#2563eb",
+                    "textHex": "#0f172a"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "navigation": {
+        "primary": [
+          {
+            "label": "Teacher Attendance Dashboard",
+            "route": "/teacher/dashboard",
+            "screen_id": "S001"
+          }
+        ],
+        "default_screen": "S001"
+      }
+    },
+    "output_dir": "R:\\VirtualAI-Office\\outputs\\design\\School_Attendance_System",
+    "output_slug": "School_Attendance_System",
+    "files": [
+      "design.json",
+      "figma_payload.json",
+      "tokens.css"
+    ]
+  }
+}

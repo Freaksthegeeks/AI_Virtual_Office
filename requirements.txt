@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+langfuse
+python-dotenv
+groq
+requests
+

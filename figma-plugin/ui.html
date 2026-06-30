@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        color: #172026;
+        font: 12px Inter, Arial, sans-serif;
+        margin: 0;
+        padding: 16px;
+      }
+
+      h1 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+
+      p {
+        color: #64717b;
+        line-height: 1.4;
+        margin: 0 0 12px;
+      }
+
+      textarea {
+        border: 1px solid #d9e0e4;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font: 11px Consolas, monospace;
+        height: 280px;
+        margin-bottom: 12px;
+        padding: 8px;
+        resize: vertical;
+        width: 100%;
+      }
+
+      button {
+        background: #2364aa;
+        border: 0;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+        padding: 10px 12px;
+        width: 100%;
+      }
+
+      .error {
+        color: #b42318;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Import Figma Payload</h1>
+    <p>Paste the generated <strong>figma_payload.json</strong> content and import it into the current Figma file.</p>
+    <textarea id="payload" placeholder='{"project":"...","pages":[...]}'></textarea>
+    <button id="import">Import Frames</button>
+    <div id="error" class="error"></div>
+    <script>
+      const payloadInput = document.getElementById("payload");
+      const errorBox = document.getElementById("error");
+
+      document.getElementById("import").onclick = () => {
+        errorBox.textContent = "";
+        try {
+          const payload = JSON.parse(payloadInput.value);
+          parent.postMessage({ pluginMessage: { type: "import-payload", payload } }, "*");
+        } catch (error) {
+          errorBox.textContent = error.message;
+        }
+      };
+    </script>
+  </body>
+</html>
+

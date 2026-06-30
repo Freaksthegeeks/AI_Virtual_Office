@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Virtual AI Office</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Virtual AI Office</p>
+            <h1>Agent orchestration</h1>
+          </div>
+          <span id="runBadge" class="run-badge">No active run</span>
+        </header>
+
+        <section class="prompt-panel">
+          <label for="userPrompt">User prompt</label>
+          <textarea id="userPrompt" rows="4" placeholder='develop an application'></textarea>
+          <button id="pmButton" type="button">Run PM Agent</button>
+        </section>
+
+        <section class="pipeline" aria-label="Workflow stages">
+          <article class="stage active" id="stage-pm">
+            <div>
+              <span>01</span>
+              <h2>PM output</h2>
+              <p>Requirements, features, and handoff ticket.</p>
+            </div>
+            <button type="button" disabled>Start here</button>
+          </article>
+          <article class="stage" id="stage-architecture">
+            <div>
+              <span>02</span>
+              <h2>Architecture</h2>
+              <p>Loads the stored PM output.</p>
+            </div>
+            <button id="architectureButton" type="button" disabled>Load in Architecture Agent</button>
+          </article>
+          <article class="stage" id="stage-design">
+            <div>
+              <span>03</span>
+              <h2>Design</h2>
+              <p>Loads the stored architecture output.</p>
+            </div>
+            <button id="designButton" type="button" disabled>Load in Design Agent</button>
+          </article>
+          <article class="stage" id="stage-developer">
+            <div>
+              <span>04</span>
+              <h2>Developer</h2>
+              <p>Loads PM, architecture, and design outputs.</p>
+            </div>
+            <button id="developerButton" type="button" disabled>Load in Developer Agent</button>
+          </article>
+        </section>
+
+        <section class="output-panel">
+          <div class="output-header">
+            <h2 id="outputTitle">Output</h2>
+            <a id="outputLink" href="#" hidden>Open saved file</a>
+          </div>
+          <pre id="outputBox">Run the PM agent to begin.</pre>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+

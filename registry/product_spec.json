@@ -1,0 +1,79 @@
+{
+  "task_id": "T003",
+  "project": "School Attendance System",
+  "phase": "requirements",
+  "assigned_to": "arch",
+  "spec": {
+    "goals": [
+      "Enable teachers to mark student attendance",
+      "Generate attendance reports for students and classes",
+      "Automate attendance tracking and reduce manual errors"
+    ],
+    "constraints": [
+      "Must be accessible via web and mobile",
+      "Integration with existing school management system",
+      "Data security and student privacy"
+    ],
+    "user_stories": [
+      "As a teacher I want to mark student attendance so I can track their attendance record",
+      "As a teacher I want to view attendance reports for my class so I can identify attendance trends",
+      "As a school administrator I want to view attendance reports for the entire school so I can monitor overall attendance"
+    ],
+    "non_functional": [
+      "System must be able to handle 1000 concurrent users",
+      "Attendance data must be stored securely and backed up daily",
+      "System must be accessible on various devices and browsers"
+    ],
+    "acceptance_criteria": [
+      "Teachers can mark attendance for their classes within 2 minutes",
+      "Attendance reports are generated accurately and on time",
+      "System is accessible and usable on various devices and browsers"
+    ]
+  },
+  "features": [
+    {
+      "id": "F001",
+      "name": "Attendance marking",
+      "priority": 1,
+      "status": "defined"
+    },
+    {
+      "id": "F002",
+      "name": "Attendance reporting",
+      "priority": 1,
+      "status": "defined"
+    },
+    {
+      "id": "F003",
+      "name": "Integration with school management system",
+      "priority": 2,
+      "status": "defined"
+    },
+    {
+      "id": "F004",
+      "name": "Data security and backup",
+      "priority": 2,
+      "status": "defined"
+    }
+  ],
+  "workflow": [
+    {
+      "agent": "arch",
+      "task": "Design system architecture for School Attendance System \u2014 web and mobile application with attendance marking, reporting, and integration with school management system."
+    },
+    {
+      "agent": "design",
+      "task": "Design UI/UX for School Attendance System \u2014 key screens: attendance marking, attendance reports, and system settings."
+    },
+    {
+      "agent": "testing",
+      "task": "Write test plan for School Attendance System \u2014 cover attendance marking, reporting, and integration with school management system."
+    },
+    {
+      "agent": "deploy",
+      "task": "Create deployment config for School Attendance System \u2014 services: web application, mobile application, and backend services."
+    }
+  ],
+  "handoff_notes": "School attendance system for tracking student attendance. Web and mobile accessibility required. Integration with existing school management system. ~500 users. Data security and student privacy are top priorities.",
+  "blockers": []
+}

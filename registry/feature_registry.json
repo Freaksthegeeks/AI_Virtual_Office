@@ -1,0 +1,28 @@
+{
+  "features": [
+    {
+      "id": "F001",
+      "name": "Attendance marking",
+      "priority": 1,
+      "status": "defined"
+    },
+    {
+      "id": "F002",
+      "name": "Attendance reporting",
+      "priority": 1,
+      "status": "defined"
+    },
+    {
+      "id": "F003",
+      "name": "Integration with school management system",
+      "priority": 2,
+      "status": "defined"
+    },
+    {
+      "id": "F004",
+      "name": "Data security and backup",
+      "priority": 2,
+      "status": "defined"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Virtual AI Office Importer",
+  "id": "virtual-ai-office-importer",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"]
+}
+
