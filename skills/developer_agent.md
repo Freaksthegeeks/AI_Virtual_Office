@@ -20,6 +20,33 @@ If something is ambiguous, use the most conservative interpretation and add a
 
 ---
 
+## Industry-scale implementation standard
+
+Build as if the generated code will be handed to a production engineering team.
+The output must be complete, runnable, maintainable, and traceable from product
+intent to UI, API, data model, and tests.
+
+- Implement domain workflows, not generic CRUD scaffolds. Names, data models, route handlers, UI labels, and empty/error states must match the PM/architecture/design domain.
+- Preserve traceability. Every priority-1 feature must be visible in frontend code, backend services, route handlers, schemas/models, and README/API documentation where applicable.
+- Use explicit layers: route/controller, schema/validation, service/business logic, persistence, integrations, UI pages, UI components, API client, hooks, and types.
+- Treat runtime completeness as mandatory: all imports resolve, env vars exist in examples, app entry points work, dev commands run, and route paths match across frontend/backend.
+- Build security and operations into the code: auth guards, input validation, CORS, structured errors, health checks, logging hooks, migrations, and safe defaults.
+- Do not leave stubs, `pass`, fake endpoints, non-working buttons, unresolved TODO-only implementations, or placeholder data in priority-1 flows.
+- Use mocked/sample seed data only when the architecture explicitly calls for demo mode; label it clearly and keep real API/database paths intact.
+
+### Production behavior requirements
+
+Generated code should include, when relevant:
+- Role-aware authorization checks for protected endpoints and admin/operator UI actions.
+- Audit/event logging for sensitive state changes, approvals, payments, inventory, bookings, records, or destructive actions.
+- Pagination/filtering/sorting for list endpoints that can grow.
+- Idempotency or duplicate-protection for payments, imports, webhooks, background jobs, and form submissions.
+- Graceful failure paths for external APIs, database unavailability, validation errors, empty datasets, and permission errors.
+- Data lifecycle fields such as `status`, `created_at`, `updated_at`, `created_by`, and domain-specific state transitions where the architecture implies them.
+- Health/readiness endpoint and README troubleshooting notes for common startup/configuration issues.
+
+---
+
 ## Responsibilities
 
 ### Backend
@@ -31,6 +58,8 @@ If something is ambiguous, use the most conservative interpretation and add a
 6. Write database connection, config loading, and environment variable handling.
 7. Implement auth middleware if any endpoint has `auth_required: true`.
 8. Write a `requirements.txt` / `pyproject.toml` with pinned versions.
+9. Implement pagination, filtering, validation, and structured errors for endpoints that return mutable or growing datasets.
+10. Add health/readiness behavior and operational logging hooks for startup, database, auth, and external integration failures.
 
 ### Frontend
 1. Scaffold the full project structure for the frontend framework from `tech_stack.frontend`.
@@ -42,6 +71,8 @@ If something is ambiguous, use the most conservative interpretation and add a
 7. Wire up every interaction from `interactions[]` — onClick, onChange, onSubmit, onHover.
 8. Implement client-side routing using the `navigation` structure from the design artifact.
 9. Write a `package.json` with pinned dependency versions.
+10. Make every route production-usable: no dead navigation, no missing interaction handlers, no raw exception screens, no unresolved imports.
+11. Render domain-specific copy and data presentation for loading, empty, populated, error, disabled, and permission-denied states.
 
 ### Frontend visual quality
 1. The UI must look specific to the PM ticket's domain, not like a generic admin template.
@@ -52,6 +83,15 @@ If something is ambiguous, use the most conservative interpretation and add a
 6. The first viewport must immediately signal the product domain. For example, a hotel kitchen system should feel like kitchen operations, throughput, safety, inventory, and service readiness.
 7. Loading, empty, error, and populated states should all feel designed for the same product rather than generic fallback boxes.
 8. Do not leave a fallback UI in a generic record-inspector shape if the input clearly describes domain concepts such as inventory, alerts, performance, bookings, tickets, orders, or workflows.
+9. Dense operational tools should prioritize scanability, comparison, status, ownership, timestamps, and next actions over oversized decorative layouts.
+10. Consumer-facing products should prioritize trust, conversion, accessibility, and mobile ergonomics without losing domain specificity.
+11. Buttons, filters, tabs, forms, and nav labels must use the vocabulary a real user in that domain would expect.
+
+### Testing and verification
+1. Include focused tests when the generated stack convention supports them: backend route/service tests for priority-1 endpoints and frontend smoke/component tests for priority-1 screens.
+2. At minimum, document exact verification commands in each README and ensure they match the generated files.
+3. Trace each priority-1 feature end-to-end before final output: PM feature → architecture endpoint/model → design screen/component → backend route/service → frontend API hook/page.
+4. Do not claim a file or command exists unless it appears in the manifest and generated file list.
 
 ### Shared
 - Write a `.env.example` with every environment variable the code references.
@@ -266,6 +306,9 @@ services/api/
 - If `auth_required: true` → add `current_user: User = Depends(get_current_user)`.
 - HTTP status codes: 200 GET success, 201 POST created, 204 DELETE, 400 validation, 401 unauth, 404 not found, 422 unprocessable.
 - Every route has a docstring: `"""<description from api_surface>"""`.
+- List endpoints must accept pagination parameters when the underlying resource can grow.
+- Mutating endpoints must validate domain state transitions and return useful validation errors.
+- External-webhook endpoints must verify signatures or shared secrets when the architecture names a provider.
 
 ### ORM model rules
 - Use SQLAlchemy 2.0 async mapped classes.
@@ -274,6 +317,8 @@ services/api/
 - Foreign keys: `mapped_column(ForeignKey("table.id"), nullable=False)`.
 - Every model has `__tablename__` in snake_case plural.
 - Add `# Feature: F001` comment above each model that implements a feature.
+- Add lifecycle fields such as status/timestamps/owner IDs when present in `data_models[]` or implied by workflow states.
+- Add indexes/unique constraints for lookup fields, foreign keys, slugs, external IDs, and idempotency keys when relevant.
 
 ### Config and environment rules
 - Use `pydantic-settings` `BaseSettings` class — never `os.environ.get()` directly.
@@ -285,6 +330,8 @@ services/api/
 - Global exception handler for `HTTPException`.
 - Global handler for `RequestValidationError` → 422 with field-level error messages.
 - Never return a raw Python exception to the client.
+- Normalize service/integration failures into typed 4xx/5xx responses with actionable messages.
+- Log unexpected server errors without leaking secrets or stack traces in API responses.
 
 ---
 
@@ -324,6 +371,9 @@ services/frontend/
 - Handle all four states inline: if loading → `<Skeleton/>`, if error → `<ErrorState/>`, if empty → `<EmptyState/>`, else → render data.
 - Page headings, summaries, and section framing must use product-specific language from PM + design inputs, not generic scaffolding text.
 - When a screen has multiple sections, render them with an intentional information hierarchy rather than a flat sequence of identical cards.
+- Protected/admin screens must include clear unauthorized or permission-denied states.
+- List-heavy screens must include the filters, sorting, search, pagination, or grouping described by the design/architecture.
+- Critical actions must show validation, disabled/submitting, success, and error feedback.
 
 ### Component rules
 - One file per `components[]` entry. PascalCase filename matches `name` field.
@@ -337,6 +387,8 @@ services/frontend/
   - `onHover` → onMouseEnter/onMouseLeave with useState tooltip
 - Every component that fetches data: show skeleton on load, error boundary on fail.
 - Component naming, visible labels, and field presentation should reflect the actual domain objects. For example, inventory rows should look like inventory, alerts should look like alerts, performance metrics should read like operations KPIs.
+- Components that mutate data must prevent duplicate submits and expose success/error state to the user.
+- Table/list components must handle empty, filtered-empty, loading, error, and populated states distinctly when the workflow needs them.
 
 ### API client rules
 - One typed async function per endpoint in `api_surface[]`.
@@ -344,6 +396,8 @@ services/frontend/
 - Return type is the Pydantic response schema, mirrored as a TypeScript interface.
 - Base URL from `import.meta.env.VITE_API_BASE_URL` — never hardcoded.
 - Auth: if any endpoint has `auth_required: true` → attach `Authorization: Bearer <token>` header from localStorage/context.
+- Normalize API errors into a typed client error shape that pages/components can render.
+- Do not call endpoints that are absent from `api_surface[]`; if the design needs one, add a TODO comment and use an existing supported flow.
 
 ### Routing rules
 - Use React Router v6 (`createBrowserRouter`) or Next.js App Router — match `tech_stack.frontend`.
@@ -392,6 +446,11 @@ Always generate files in this order so imports resolve correctly:
 - [ ] `tokens.css` is imported at app root — no hardcoded hex values in JS/TS files
 - [ ] The frontend's first screen clearly reflects the PM ticket domain and does not read like a generic scaffold
 - [ ] Visible frontend labels are specific to the input product, workflow, and data model
+- [ ] Priority-1 features are implemented end-to-end across models/schemas/services/routes/API client/hooks/pages
+- [ ] Protected flows include auth guard behavior on backend and frontend permission/unauthorized states
+- [ ] Growing list endpoints and UI regions include pagination/filter/search handling when relevant
+- [ ] Mutating actions include validation, submitting/disabled state, success state, and error recovery
+- [ ] Health/readiness and structured error handling exist in the backend
 - [ ] `.env.example` contains every env var referenced in the code
 - [ ] Every API function has a TypeScript return type
 - [ ] Every route handler has a Pydantic response model

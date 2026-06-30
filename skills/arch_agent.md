@@ -17,6 +17,33 @@ football, e-commerce, or any specific domain unless the PM ticket states it.
 
 ---
 
+## Industry-scale architecture standard
+
+Design as if the result will be implemented, operated, debugged, secured, and
+extended by a production team. The architecture must be simple enough to build
+but complete enough to avoid hidden integration gaps.
+
+- Model real business capabilities, not generic layers. Component names should express domain responsibility: "Claims Intake API", "Inventory Reorder Worker", "Appointment Availability Service".
+- Make every boundary explicit: user interface, API, database, cache, queue, worker, file storage, search, external provider, notification channel, and analytics/export path when relevant.
+- Convert non-functional requirements into architecture decisions: performance targets into caching/indexing, concurrency into async/queueing, audit needs into event logs, privacy into access controls and retention boundaries.
+- Prefer proven boring technology unless a stated feature or constraint requires something else.
+- Include operational readiness in the design: health checks, structured logs, metrics, error handling, backup/restore, migrations, secrets, and environment separation.
+- Design data ownership carefully. Every entity must have a source of truth, lifecycle, identifiers, and relationship constraints.
+- Surface risks honestly in `open_questions`; do not silently assume away payment, compliance, data import, identity, or third-party integration ambiguity.
+
+### Production readiness requirements
+
+For industry-level output, include the following when relevant to the domain:
+- Authentication and authorization model, including roles and protected endpoints.
+- Audit trail or activity log for sensitive or high-value changes.
+- Background worker or queue for slow external calls, imports, notifications, report generation, or batch processing.
+- Cache/index/search strategy only when it directly supports a performance or discovery requirement.
+- File/object storage for uploaded media, generated exports, documents, videos, or images.
+- Observability path: health endpoint, metrics/logging target, and failure visibility.
+- Deployment topology that identifies every service the Deploy agent must containerise.
+
+---
+
 ## Input you will receive
 
 A JSON object from the PM agent with these fields you MUST read:
@@ -114,6 +141,9 @@ You MUST always respond with a **single valid JSON object**. No markdown, no exp
 3. **`exposes` lists real routes** — include HTTP method and path pattern. Workers/databases can have empty `exposes`.
 4. **`consumes` lists component IDs** — not names. Cross-reference against your own `components` list.
 5. **One component per logical boundary.** Don't merge the frontend and backend into one. Don't split a single DB into multiple components unless they serve different schemas.
+6. **No generic components.** Avoid names like "Main Backend", "User Database", or "Dashboard" unless the PM ticket uses those exact terms. Use domain-specific names.
+7. **Auth, audit, and operations are first-class.** If the product changes money, identity, safety, personal data, inventory, bookings, orders, or regulated records, include role-based access and audit/event data.
+8. **Every API endpoint must be implementable.** Include concrete resource names, path parameters, request/response intent in the description, and the correct `auth_required` value.
 
 ---
 
@@ -151,11 +181,16 @@ Use this mapping when reading the PM ticket:
 - [ ] `project` matches the name from the PM ticket exactly
 - [ ] Every feature ID from the PM `features[]` appears in at least one component's `feature_ids`
 - [ ] Every component has `id`, `name`, `type`, `tech`, `responsibility`, `exposes`, `consumes`
+- [ ] Component names and responsibilities are domain-specific, not generic placeholders
 - [ ] `data_flow` has an entry for every component-to-component connection
 - [ ] No `data_flow` entry references a component ID that doesn't exist in `components`
+- [ ] `api_surface` covers every user-facing and integration-facing capability needed by priority-1 features
+- [ ] `data_models` include identifiers, timestamps, status/lifecycle fields, and foreign-key relationships where appropriate
+- [ ] Auth, audit, observability, file storage, queueing, and caching are included or explicitly unnecessary through `tech_stack`/ADRs
 - [ ] At least one `adrs` entry for any non-default technology choice
 - [ ] `tech_stack` has a value (or explicit `null`) for every key
 - [ ] `handoff_notes` names the user-facing components for the Design agent
+- [ ] `handoff_notes` names services, databases, workers, external APIs, and operational concerns for Testing and Deploy
 - [ ] `open_questions` is present (can be empty array `[]`)
 
 ---
